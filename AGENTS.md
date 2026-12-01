@@ -904,7 +904,7 @@ They live in `docs/journeys/`, one markdown file per flow. Before creating or ed
 
 ## The SetupCase standard
 
-**Standard last updated:** 2026-11-06
+**Standard last updated:** 2026-12-01
 
 The SetupCase standard is the minimum every project built on SetupCase should meet. It is written as promises to the owner, not design choices.
 
@@ -957,6 +957,7 @@ With UpdateCase installed (the managed service). A basic SetupCase site may have
 - Works on the devices it's used on.
 - HTTPS everywhere.
 - CSRF protection on.
+- Login redirects only go to paths on our own site (no open redirects).
 - Keys and config outside the webroot; no secrets in the repo (installed modules may document accepted exceptions, see "Installed Modules").
 - Not indexed by Google (behind the login).
 - Error alerts set up.
