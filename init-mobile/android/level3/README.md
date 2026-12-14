@@ -89,14 +89,19 @@ Then make `adb` available in your normal terminal (and to Claude CLI) by adding 
 
 ```bash
 export ANDROID_HOME="$HOME/Android/Sdk"
-export PATH="$PATH:$ANDROID_HOME/platform-tools"
+export PATH="$ANDROID_HOME/platform-tools:$PATH"
 ```
+
+The SDK folder goes first on purpose. Fedora/Aurora may already have its own `adb` in `/usr/bin`, and two different adb versions can fail with "adb server version doesn't match this client". Putting the SDK first makes Android Studio's copy win.
 
 Open a new terminal and check:
 
 ```bash
 adb version
+which adb
 ```
+
+`which adb` should print a path ending in `Android/Sdk/platform-tools/adb`.
 
 ---
 
