@@ -1,0 +1,4 @@
+<resources>
+    <!-- Window theme only. Screens are styled with Compose MaterialTheme. -->
+    <style name="Theme.SetupCaseStarter" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>
