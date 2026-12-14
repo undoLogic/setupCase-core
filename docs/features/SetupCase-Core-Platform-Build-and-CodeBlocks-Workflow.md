@@ -41,7 +41,7 @@ SetupCase Core intentionally chooses a preferred technology for each supported p
 | Platform | Current Technology | Current Location | Status |
 |---|---|---|---|
 | Web | CakePHP 4.x / PHP | `init-web/4.x/`, `codeBlocks/cakePHP/4.x/`, `sourceFiles/` | Primary focus |
-| Mobile | Vue + Vite (template) | `mobile-template/` | Experimental / future |
+| Mobile | Level 2: Vue + Capacitor; level 3: native Kotlin (Android) | `init-mobile/level2/`, `init-mobile/android/level3/`, `init-mobile/ios/` | Experimental / future |
 | Desktop | Python | `init-desktopApp/`, `template_localApp/` | Experimental / future |
 
 These choices may evolve. SetupCase should not attempt to support every framework simultaneously.
@@ -73,7 +73,7 @@ This section records what the code actually does today, so the target workflow c
 ├── dockerLinux/ dockerWSL/ dockerWIN/ dockerIDE/ dockerCOPYINTO/
 ├── launchPad_linux/ launchPad_win/
 ├── deploy/ deploy-init/
-├── mobile-template/ init-desktopApp/ template_localApp/
+├── init-mobile/ init-desktopApp/ template_localApp/
 ├── sourceFiles/                    Generated CakePHP app (TestFlight branch only)
 └── docs/features/
 ```
