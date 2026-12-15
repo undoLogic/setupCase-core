@@ -2,7 +2,7 @@
 
 SetupCase by undoLogic. Scaffolding and instructions for building a native Android app alongside a SetupCase CakePHP project.
 
-> **Status (2026-12-14): partly built.** This README is the spec. `template/` and `init-android.sh` exist; the template builds a debug and an unsigned release APK (AGP 9.5.3, Gradle 9.9.4, Kotlin 2.5.0, Compose BOM 2026.12.00, compileSdk 37.1). Not yet run on a phone. `build/Dockerfile` and `build-apk.sh` do not exist yet.
+> **Status (2026-12-14): partly built.** This README is the spec. `template/` and `init-android.sh` exist; the template builds a debug and an unsigned release APK (AGP 9.5.3, Gradle 9.9.4, Kotlin 2.5.0, Compose BOM 2026.12.00, compileSdk 37.1). The three-tab starter runs on the emulator; not yet tested on a real phone or in a client project. `build/Dockerfile` and `build-apk.sh` do not exist yet.
 
 > **Disclaimer:** this is a starting point to get up and running, not a security promise. Review security yourself before shipping anything to real users.
 
