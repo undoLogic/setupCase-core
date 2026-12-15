@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Copies template/ into <project root>/sourceFilesAndroid/. Run once per project.
+# Copies template/ into <project root>/sourceFilesAndroid/ and links docs/ and AGENTS.md into it,
+# so they can be opened from Android Studio. Run once per project.
 # Never overwrites: stops if sourceFilesAndroid/ already exists. See README.md, section 2.
 set -e
 
@@ -17,6 +18,16 @@ cp -a "$TEMPLATE" "$TARGET"
 # Leftovers if the template was ever opened in Studio by mistake.
 rm -rf "$TARGET/.gradle" "$TARGET/.kotlin" "$TARGET/.idea" "$TARGET/build" "$TARGET/app/build" "$TARGET/local.properties"
 
+# Relative links, so they work on any checkout. They point at the real files, not copies.
+for item in docs AGENTS.md; do
+    if [ -e "$PROJECT_ROOT/$item" ]; then
+        ln -s "../$item" "$TARGET/$item"
+        echo "Linked $item"
+    else
+        echo "Skipped link: no $item in $PROJECT_ROOT"
+    fi
+done
+
 cat <<EOF
 
 Done. Next steps (README.md, section 2):
@@ -27,4 +38,5 @@ Done. Next steps (README.md, section 2):
      Step-by-step: init-mobile/android/level3/README.md, section 2.
   3. Set the app name in app/src/main/res/values/strings.xml.
   4. Set minSdk in app/build.gradle.kts and note it in the project docs.
+  5. To see docs and AGENTS.md in Studio, switch the Project panel from Android to Project.
 EOF
