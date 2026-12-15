@@ -1000,6 +1000,16 @@ changing anything.
 
 ---
 
+# Android Emulator Troubleshooting
+
+If a user reports that the Android emulator won't start (often on a newly set up
+computer: "The emulator process ... has terminated", or **Run** does nothing), suspect
+the Android Studio Flatpak having no X11 access on a Wayland desktop. Follow **"Let the
+emulator open a window (Flatpak on Wayland)"** in `init-mobile/android/level3/README.md`
+before changing anything. The setting is per computer, so it must be redone on each new one.
+
+---
+
 # Licensing
 
 This codebase is Apache-2.0 licensed by undoLogic. When copying or adapting

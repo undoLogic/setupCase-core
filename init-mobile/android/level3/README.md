@@ -98,6 +98,18 @@ Open a new terminal and check:
 adb version
 ```
 
+### Let the emulator open a window (Flatpak on Wayland)
+
+On a Wayland desktop (Aurora / Fedora default), the Flatpak only gets X11 when Wayland is missing, and the Android emulator needs X11. Without it the virtual phone crashes as soon as it starts. Run this once:
+
+```bash
+flatpak override --user --socket=x11 com.google.AndroidStudio
+```
+
+Then quit Android Studio completely and reopen it. To undo: `flatpak override --user --reset com.google.AndroidStudio`.
+
+How to recognise it: pressing **Run** with an emulator selected does nothing, or shows "The emulator process ... has terminated". *Help → Show Log in Files* (`idea.log`) then contains `could not connect to display` and `no Qt platform plugin could be initialized`.
+
 ---
 
 ## 2. Create the project from the template (once per project)
