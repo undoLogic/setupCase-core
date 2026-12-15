@@ -160,6 +160,14 @@ Then:
    Then click **Sync Now** in the bar at the top of the editor (or *File → Sync Project with Gradle Files*). Search the project for `setupcase.starter` (*Edit → Find → Find in Files*): it should find nothing.
 3. Set the app name in `app/src/main/res/values/strings.xml`.
 4. Set the minimum SDK in `app/build.gradle.kts` to the lowest Android version your test and CUSTOMER phones run, and write it down in the project docs.
+5. **Link the project docs into the app folder.** Android Studio opens only `sourceFilesAndroid/`, so `docs/` and `AGENTS.md` in the project root are out of sight. From the project root:
+
+   ```bash
+   ln -s ../docs sourceFilesAndroid/docs
+   ln -s ../AGENTS.md sourceFilesAndroid/AGENTS.md
+   ```
+
+   To see them in Studio, switch the dropdown at the top of the Project panel from **Android** to **Project**. These are links, not copies: editing or deleting a file inside `docs` changes the real one. Commit both links; the paths are relative, so they work on any Linux or Mac checkout (Windows needs symlink support turned on in git).
 
 Template updates in SetupCase core never touch `sourceFilesAndroid/`. Bring improvements over by hand, one at a time.
 
@@ -362,7 +370,7 @@ Two settings in the app make this clean:
 ## 6. Day-to-day workflow
 
 1. Start the CakePHP project as usual (`1-start-docker.sh`). Nothing Android-related starts.
-2. Open `sourceFilesAndroid/` in Android Studio.
+2. Open `sourceFilesAndroid/` in Android Studio, not the project root. From the root, Studio finds no Gradle project and shows no `app` run configuration.
 3. Connect the test phone (section 4) and set up `adb reverse` (section 5).
 4. Build screens with Compose; use the **Preview** pane to see them without the phone.
 5. **Run** on the phone to test for real, especially anything hardware.
@@ -490,6 +498,7 @@ Instructions for an AI assistant doing Android work. Follow them on every task.
 - [ ] Flatpak X11 override set, the emulator opens (section 1)
 - [ ] `init-android.sh` run, `sourceFilesAndroid/` opens in Studio
 - [ ] Package name, app name and minimum SDK set
+- [ ] `docs` and `AGENTS.md` linked into `sourceFilesAndroid/` (section 2)
 - [ ] Project root `.gitignore` entries added
 - [ ] Test phone has USB debugging on, `adb devices` shows it
 - [ ] Three-tab starter runs on the phone: tabs switch colours, `adb logcat -s SetupCase` shows the taps
