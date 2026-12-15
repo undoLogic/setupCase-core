@@ -21,7 +21,10 @@ cat <<EOF
 
 Done. Next steps (README.md, section 2):
   1. Android Studio: File > Open > $TARGET and let Gradle sync finish.
-  2. Set the package name (namespace + applicationId in app/build.gradle.kts, then Refactor > Rename).
+  2. Set the package name (com.setupcase.starter -> com.<company>.<app>), in two places:
+       a. app/build.gradle.kts: the lines namespace = "..." and applicationId = "..."
+       b. the code folders com/setupcase/starter: Studio's Refactor > Rename
+     Step-by-step: init-mobile/android/level3/README.md, section 2.
   3. Set the app name in app/src/main/res/values/strings.xml.
   4. Set minSdk in app/build.gradle.kts and note it in the project docs.
 EOF

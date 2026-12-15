@@ -103,6 +103,18 @@ which adb
 
 `which adb` should print a path ending in `Android/Sdk/platform-tools/adb`.
 
+### Let the emulator open a window (Flatpak on Wayland)
+
+On a Wayland desktop (Aurora / Fedora default), the Flatpak only gets X11 when Wayland is missing, and the Android emulator needs X11. Without it the virtual phone crashes as soon as it starts. Run this once:
+
+```bash
+flatpak override --user --socket=x11 com.google.AndroidStudio
+```
+
+Then quit Android Studio completely and reopen it. To undo: `flatpak override --user --reset com.google.AndroidStudio`.
+
+How to recognise it: pressing **Run** with an emulator selected does nothing, or shows "The emulator process ... has terminated". *Help → Show Log in Files* (`idea.log`) then contains `could not connect to display` and `no Qt platform plugin could be initialized`.
+
 ---
 
 ## 2. Create the project from the template (once per project)
@@ -122,7 +134,30 @@ The script:
 Then:
 
 1. In Android Studio: *File → Open* and pick `sourceFilesAndroid/`. Let Gradle sync finish (the first time downloads a lot).
-2. **Set the package name.** The template uses `com.setupcase.starter`. Change it to `com.<company>.<app>`: update `namespace` and `applicationId` in `app/build.gradle.kts`, then *Refactor → Rename* the package in Studio. Choose carefully; it can't change after release.
+2. **Set the package name.** It is the app's unique ID on every phone and in the Play Store, so choose carefully: it can't change after release. The template uses `com.setupcase.starter`; pick `com.<company>.<app>`, lowercase, no spaces or dashes (e.g. `com.undologic.fieldscan`). It appears in two places, and both must change:
+
+   **a. The build file.** Open `sourceFilesAndroid/app/build.gradle.kts` (in Studio's Project panel: *Gradle Scripts → build.gradle.kts (Module :app)*). Change these two lines:
+
+   ```kotlin
+   namespace = "com.setupcase.starter"          // near the top, inside android { }
+   applicationId = "com.setupcase.starter"      // a few lines lower, inside defaultConfig { }
+   ```
+
+   to your name, for example:
+
+   ```kotlin
+   namespace = "com.undologic.fieldscan"
+   applicationId = "com.undologic.fieldscan"
+   ```
+
+   **b. The code folder.** The Kotlin code sits in folders named after the package (`app/src/main/java/com/setupcase/starter/`). Let Studio rename them, so the `package` line in every file changes too:
+
+   1. In the Project panel, open *app → kotlin+java*. You see `com.setupcase.starter` on one line.
+   2. Click the panel's **⋮** (options) menu → *Appearance* → untick **Compact Middle Packages**. Now `com`, `setupcase` and `starter` show as separate folders.
+   3. Right-click `setupcase` → *Refactor → Rename*. If asked, choose **Rename package**. Type your company (e.g. `undologic`) → *Refactor*. If a *Refactoring Preview* panel opens at the bottom, click **Do Refactor**.
+   4. Do the same on `starter` with your app name (e.g. `fieldscan`).
+
+   Then click **Sync Now** in the bar at the top of the editor (or *File → Sync Project with Gradle Files*). Search the project for `setupcase.starter` (*Edit → Find → Find in Files*): it should find nothing.
 3. Set the app name in `app/src/main/res/values/strings.xml`.
 4. Set the minimum SDK in `app/build.gradle.kts` to the lowest Android version your test and CUSTOMER phones run, and write it down in the project docs.
 
@@ -452,6 +487,7 @@ Instructions for an AI assistant doing Android work. Follow them on every task.
 ## New project checklist
 
 - [ ] Android Studio installed (Flatpak), `adb version` works in the terminal
+- [ ] Flatpak X11 override set, the emulator opens (section 1)
 - [ ] `init-android.sh` run, `sourceFilesAndroid/` opens in Studio
 - [ ] Package name, app name and minimum SDK set
 - [ ] Project root `.gitignore` entries added
