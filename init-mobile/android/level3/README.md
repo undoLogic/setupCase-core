@@ -2,7 +2,7 @@
 
 SetupCase by undoLogic. Scaffolding and instructions for building a native Android app alongside a SetupCase CakePHP project.
 
-> **Status (2026-12-14): plan only.** This README is the spec. `template/`, `build/Dockerfile`, `init-android.sh` and `build-apk.sh` do not exist yet; they are built from this file.
+> **Status (2026-12-14): partly built.** This README is the spec. `template/` and `init-android.sh` exist; the template builds a debug and an unsigned release APK (AGP 9.5.3, Gradle 9.9.4, Kotlin 2.5.0, Compose BOM 2026.12.00, compileSdk 37.1). The three-tab starter runs on the emulator; not yet tested on a real phone or in a client project. `build/Dockerfile` and `build-apk.sh` do not exist yet.
 
 > **Disclaimer:** this is a starting point to get up and running, not a security promise. Review security yourself before shipping anything to real users.
 
@@ -42,7 +42,7 @@ In SetupCase core (and copied into every project):
 ```
 init-mobile/android/level3/
   README.md            this file
-  template/            boilerplate Android Studio project (three-tab starter, Gradle wrapper)
+  template/            boilerplate Android Studio project (three-tab starter, Gradle wrapper, start-claude-from-base.sh)
   build/Dockerfile     toolchain image for clean builds (pinned versions)
   init-android.sh      copies template/ into sourceFilesAndroid/ (once per project)
   build-apk.sh         clean release build of sourceFilesAndroid/ in a throwaway container
@@ -89,14 +89,31 @@ Then make `adb` available in your normal terminal (and to Claude CLI) by adding 
 
 ```bash
 export ANDROID_HOME="$HOME/Android/Sdk"
-export PATH="$PATH:$ANDROID_HOME/platform-tools"
+export PATH="$ANDROID_HOME/platform-tools:$PATH"
 ```
+
+The SDK folder goes first on purpose. Fedora/Aurora may already have its own `adb` in `/usr/bin`, and two different adb versions can fail with "adb server version doesn't match this client". Putting the SDK first makes Android Studio's copy win.
 
 Open a new terminal and check:
 
 ```bash
 adb version
+which adb
 ```
+
+`which adb` should print a path ending in `Android/Sdk/platform-tools/adb`.
+
+### Let the emulator open a window (Flatpak on Wayland)
+
+On a Wayland desktop (Aurora / Fedora default), the Flatpak only gets X11 when Wayland is missing, and the Android emulator needs X11. Without it the virtual phone crashes as soon as it starts. Run this once:
+
+```bash
+flatpak override --user --socket=x11 com.google.AndroidStudio
+```
+
+Then quit Android Studio completely and reopen it. To undo: `flatpak override --user --reset com.google.AndroidStudio`.
+
+How to recognise it: pressing **Run** with an emulator selected does nothing, or shows "The emulator process ... has terminated". *Help → Show Log in Files* (`idea.log`) then contains `could not connect to display` and `no Qt platform plugin could be initialized`.
 
 ### Let the emulator open a window (Flatpak on Wayland)
 
@@ -124,14 +141,39 @@ The script:
 
 1. Stops with an error if `sourceFilesAndroid/` already exists (it never overwrites work).
 2. Copies `init-mobile/android/level3/template/` to `sourceFilesAndroid/`.
-3. Prints the next steps.
+3. Links `docs/` and `AGENTS.md` from the project root into it (skips one that doesn't exist).
+4. Prints the next steps.
 
 Then:
 
 1. In Android Studio: *File → Open* and pick `sourceFilesAndroid/`. Let Gradle sync finish (the first time downloads a lot).
-2. **Set the package name.** The template uses `com.setupcase.starter`. Change it to `com.<company>.<app>`: update `namespace` and `applicationId` in `app/build.gradle.kts`, then *Refactor → Rename* the package in Studio. Choose carefully; it can't change after release.
+2. **Set the package name.** It is the app's unique ID on every phone and in the Play Store, so choose carefully: it can't change after release. The template uses `com.setupcase.starter`; pick `com.<company>.<app>`, lowercase, no spaces or dashes (e.g. `com.undologic.fieldscan`). It appears in two places, and both must change:
+
+   **a. The build file.** Open `sourceFilesAndroid/app/build.gradle.kts` (in Studio's Project panel: *Gradle Scripts → build.gradle.kts (Module :app)*). Change these two lines:
+
+   ```kotlin
+   namespace = "com.setupcase.starter"          // near the top, inside android { }
+   applicationId = "com.setupcase.starter"      // a few lines lower, inside defaultConfig { }
+   ```
+
+   to your name, for example:
+
+   ```kotlin
+   namespace = "com.undologic.fieldscan"
+   applicationId = "com.undologic.fieldscan"
+   ```
+
+   **b. The code folder.** The Kotlin code sits in folders named after the package (`app/src/main/java/com/setupcase/starter/`). Let Studio rename them, so the `package` line in every file changes too:
+
+   1. In the Project panel, open *app → kotlin+java*. You see `com.setupcase.starter` on one line.
+   2. Click the panel's **⋮** (options) menu → *Appearance* → untick **Compact Middle Packages**. Now `com`, `setupcase` and `starter` show as separate folders.
+   3. Right-click `setupcase` → *Refactor → Rename*. If asked, choose **Rename package**. Type your company (e.g. `undologic`) → *Refactor*. If a *Refactoring Preview* panel opens at the bottom, click **Do Refactor**.
+   4. Do the same on `starter` with your app name (e.g. `fieldscan`).
+
+   Then click **Sync Now** in the bar at the top of the editor (or *File → Sync Project with Gradle Files*). Search the project for `setupcase.starter` (*Edit → Find → Find in Files*): it should find nothing.
 3. Set the app name in `app/src/main/res/values/strings.xml`.
 4. Set the minimum SDK in `app/build.gradle.kts` to the lowest Android version your test and CUSTOMER phones run, and write it down in the project docs.
+5. **Find the project docs.** Android Studio opens only `sourceFilesAndroid/`, so the script links `docs/` and `AGENTS.md` from the project root into it. To see them, switch the dropdown at the top of the Project panel from **Android** to **Project**. These are links, not copies: editing or deleting a file inside `docs` changes the real one. Commit both links; the paths are relative, so they work on any Linux or Mac checkout (Windows needs symlink support turned on in git).
 
 Template updates in SetupCase core never touch `sourceFilesAndroid/`. Bring improvements over by hand, one at a time.
 
@@ -334,7 +376,7 @@ Two settings in the app make this clean:
 ## 6. Day-to-day workflow
 
 1. Start the CakePHP project as usual (`1-start-docker.sh`). Nothing Android-related starts.
-2. Open `sourceFilesAndroid/` in Android Studio.
+2. Open `sourceFilesAndroid/` in Android Studio, not the project root. From the root, Studio finds no Gradle project and shows no `app` run configuration.
 3. Connect the test phone (section 4) and set up `adb reverse` (section 5).
 4. Build screens with Compose; use the **Preview** pane to see them without the phone.
 5. **Run** on the phone to test for real, especially anything hardware.
@@ -425,6 +467,8 @@ Without a cable: copy the APK to the phone, open it, and allow *Install unknown 
 
 ## 10. Working with AI (Claude CLI)
 
+**Starting Claude:** in Android Studio's Terminal tab, run `./start-claude-from-base.sh`. It starts Claude in the project root, so it loads `AGENTS.md` and the project's memory, with Remote Control on so the session also shows in the Claude phone app. Studio's Terminal is inside the Flatpak sandbox (no `docker` or `php`); the script's header has the one-time setup to run Claude on the host instead, and what that allows.
+
 Instructions for an AI assistant doing Android work. Follow them on every task.
 
 ### Rules
@@ -459,8 +503,10 @@ Instructions for an AI assistant doing Android work. Follow them on every task.
 ## New project checklist
 
 - [ ] Android Studio installed (Flatpak), `adb version` works in the terminal
+- [ ] Flatpak X11 override set, the emulator opens (section 1)
 - [ ] `init-android.sh` run, `sourceFilesAndroid/` opens in Studio
 - [ ] Package name, app name and minimum SDK set
+- [ ] `docs` and `AGENTS.md` show in Studio's **Project** view (section 2)
 - [ ] Project root `.gitignore` entries added
 - [ ] Test phone has USB debugging on, `adb devices` shows it
 - [ ] Three-tab starter runs on the phone: tabs switch colours, `adb logcat -s SetupCase` shows the taps

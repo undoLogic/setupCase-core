@@ -1,0 +1,16 @@
+# Build output and machine-specific files
+.gradle/
+.kotlin/
+build/
+/local.properties
+/captures
+.externalNativeBuild/
+.cxx/
+.idea/
+*.iml
+.DS_Store
+
+# Signing: never in git (README.md, section 7)
+/keystore.properties
+*.jks
+*.keystore
