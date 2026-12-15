@@ -39,4 +39,5 @@ Done. Next steps (README.md, section 2):
   3. Set the app name in app/src/main/res/values/strings.xml.
   4. Set minSdk in app/build.gradle.kts and note it in the project docs.
   5. To see docs and AGENTS.md in Studio, switch the Project panel from Android to Project.
+  6. To start Claude from Studio's Terminal: ./start-claude-from-base.sh
 EOF

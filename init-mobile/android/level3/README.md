@@ -42,7 +42,7 @@ In SetupCase core (and copied into every project):
 ```
 init-mobile/android/level3/
   README.md            this file
-  template/            boilerplate Android Studio project (three-tab starter, Gradle wrapper)
+  template/            boilerplate Android Studio project (three-tab starter, Gradle wrapper, start-claude-from-base.sh)
   build/Dockerfile     toolchain image for clean builds (pinned versions)
   init-android.sh      copies template/ into sourceFilesAndroid/ (once per project)
   build-apk.sh         clean release build of sourceFilesAndroid/ in a throwaway container
@@ -454,6 +454,8 @@ Without a cable: copy the APK to the phone, open it, and allow *Install unknown 
 ---
 
 ## 10. Working with AI (Claude CLI)
+
+**Starting Claude:** in Android Studio's Terminal tab, run `./start-claude-from-base.sh`. It starts Claude in the project root, so it loads `AGENTS.md` and the project's memory, with Remote Control on so the session also shows in the Claude phone app. Studio's Terminal is inside the Flatpak sandbox (no `docker` or `php`); the script's header has the one-time setup to run Claude on the host instead, and what that allows.
 
 Instructions for an AI assistant doing Android work. Follow them on every task.
 
